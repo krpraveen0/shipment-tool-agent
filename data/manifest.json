@@ -1,0 +1,13 @@
+{
+  "shipments": {
+    "SHP-2048": {"status": "held", "hub": "Pune", "cause": "missed_sort", "event": "SCAN-81244"},
+    "SHP-2051": {"status": "in_transit", "hub": "Nagpur", "cause": null, "event": "SCAN-81257"},
+    "SHP-2077": {"status": "held", "hub": "Hyderabad", "cause": "weather_hold", "event": "SCAN-81268"},
+    "SHP-2086": {"status": "held", "hub": "Mumbai", "cause": "damaged_label", "event": "SCAN-81271"},
+    "SHP-2090": {"status": "delivered", "hub": "Pune", "cause": null, "event": "SCAN-81299"}
+  },
+  "policies": {
+    "missed_sort": {"id": "OPS-07", "action": "Ask hub operations to confirm the next sort window."},
+    "weather_hold": {"id": "OPS-12", "action": "Wait for the carrier to clear the weather hold."}
+  }
+}
