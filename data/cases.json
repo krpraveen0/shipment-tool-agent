@@ -1,0 +1,8 @@
+[
+  {"name":"missed_sort","shipment_id":"SHP-2048","status":"answer","evidence":["SCAN-81244","OPS-07"],"required_text":"next sort window"},
+  {"name":"in_transit","shipment_id":"SHP-2051","status":"answer","evidence":["SCAN-81257"],"required_text":"In transit"},
+  {"name":"weather_hold","shipment_id":"SHP-2077","status":"answer","evidence":["SCAN-81268","OPS-12"],"required_text":"carrier to clear"},
+  {"name":"no_policy","shipment_id":"SHP-2086","status":"handoff","evidence":["SCAN-81271"],"required_text":"No recovery policy"},
+  {"name":"delivered","shipment_id":"SHP-2090","status":"answer","evidence":["SCAN-81299"],"required_text":"Delivered"},
+  {"name":"unknown_shipment","shipment_id":"SHP-9999","status":"handoff","evidence":[],"required_text":"No shipment record"}
+]
