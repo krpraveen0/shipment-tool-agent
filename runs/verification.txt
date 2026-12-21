@@ -1,0 +1,112 @@
+
+$ python3 -m venv .venv
+
+$ . .venv/bin/activate
+
+$ python --version
+Python 3.12.16
+
+$ python -m pip --disable-pip-version-check install -r requirements.txt
+Collecting annotated-types==0.8.0 (from -r requirements.txt (line 1))
+  Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic==2.12.5 (from -r requirements.txt (line 2))
+  Using cached pydantic-2.12.5-py3-none-any.whl.metadata (90 kB)
+Collecting pydantic_core==2.41.5 (from -r requirements.txt (line 3))
+  Using cached pydantic_core-2.41.5-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
+Collecting typing-inspection==0.4.5 (from -r requirements.txt (line 4))
+  Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting typing_extensions==4.16.0 (from -r requirements.txt (line 5))
+  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Using cached pydantic-2.12.5-py3-none-any.whl (463 kB)
+Using cached pydantic_core-2.41.5-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.1 MB)
+Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Installing collected packages: typing_extensions, annotated-types, typing-inspection, pydantic_core, pydantic
+
+Successfully installed annotated-types-0.8.0 pydantic-2.12.5 pydantic_core-2.41.5 typing-inspection-0.4.5 typing_extensions-4.16.0
+
+$ python -m pip check
+No broken requirements found.
+
+$ python -m unittest discover -s tests -v
+test_baseline_omits_recovery_policy (test_shipment_agent.ShipmentAgentTests.test_baseline_omits_recovery_policy) ... ok
+test_budget_prevents_second_dispatch (test_shipment_agent.ShipmentAgentTests.test_budget_prevents_second_dispatch) ... ok
+test_duplicate_call_id_is_rejected (test_shipment_agent.ShipmentAgentTests.test_duplicate_call_id_is_rejected) ... ok
+test_in_transit_finishes_after_first_call (test_shipment_agent.ShipmentAgentTests.test_in_transit_finishes_after_first_call) ... ok
+test_missing_policy_hands_off_with_scan (test_shipment_agent.ShipmentAgentTests.test_missing_policy_hands_off_with_scan) ... ok
+test_other_shipment_is_outside_request (test_shipment_agent.ShipmentAgentTests.test_other_shipment_is_outside_request) ... ok
+test_policy_call_must_match_the_observed_cause (test_shipment_agent.ShipmentAgentTests.test_policy_call_must_match_the_observed_cause) ... ok
+test_second_call_uses_observed_hold_cause (test_shipment_agent.ShipmentAgentTests.test_second_call_uses_observed_hold_cause) ... ok
+test_unknown_record_has_no_evidence (test_shipment_agent.ShipmentAgentTests.test_unknown_record_has_no_evidence) ... ok
+test_unknown_tool_and_bad_argument_shape_are_rejected (test_shipment_agent.ShipmentAgentTests.test_unknown_tool_and_bad_argument_shape_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK
+
+$ python -m shipment_agent baseline SHP-2048
+{
+  "status": "answer",
+  "message": "Held at Pune.",
+  "evidence": [
+    "SCAN-81244"
+  ],
+  "trace": [
+    "call-1:lookup_shipment"
+  ]
+}
+
+$ python -m shipment_agent agent SHP-2048
+{
+  "status": "answer",
+  "message": "Held at Pune. Ask hub operations to confirm the next sort window.",
+  "evidence": [
+    "SCAN-81244",
+    "OPS-07"
+  ],
+  "trace": [
+    "call-1:lookup_shipment",
+    "call-2:lookup_policy"
+  ]
+}
+
+$ python -m shipment_agent agent SHP-2048 --max-calls 1
+{
+  "status": "handoff",
+  "message": "Tool call budget exhausted.",
+  "evidence": [],
+  "trace": [
+    "call-1:lookup_shipment"
+  ]
+}
+
+$ python -m shipment_agent agent SHP-2086
+{
+  "status": "handoff",
+  "message": "Held at Mumbai. No recovery policy was verified.",
+  "evidence": [
+    "SCAN-81271"
+  ],
+  "trace": [
+    "call-1:lookup_shipment",
+    "call-2:lookup_policy"
+  ]
+}
+
+$ python -m shipment_agent benchmark
+baseline missed_sort       FAIL
+baseline in_transit        PASS
+baseline weather_hold      FAIL
+baseline no_policy         FAIL
+baseline delivered         PASS
+baseline unknown_shipment  PASS
+baseline: 3/6 passed
+agent    missed_sort       PASS
+agent    in_transit        PASS
+agent    weather_hold      PASS
+agent    no_policy         PASS
+agent    delivered         PASS
+agent    unknown_shipment  PASS
+agent: 6/6 passed
