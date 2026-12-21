@@ -1,0 +1,12 @@
+flowchart TD
+    accTitle: Bounded tool calling for shipment support
+    accDescr: A planner proposes a tool, the runtime checks it, and the observation can trigger another call. The final decision depends on the available evidence.
+    A["Shipment request"] --> B["Planner proposes a tool or stops"]
+    B -->|Tool call| C{"Budget, call ID, and scope valid?"}
+    C -->|Yes| D["Run shipment lookup or policy lookup"]
+    D --> E["Append correlated observation"]
+    E --> B
+    B -->|Stop| F{"Enough evidence?"}
+    F -->|Yes| G["Return status and evidence"]
+    F -->|No| H["Return handoff decision"]
+    C -->|No| H
